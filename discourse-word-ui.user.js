@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Discourse Word UI
 // @namespace    codex.local
-// @version      0.4.2
+// @version      0.4.3
 // @description  Turn a Discourse site into a local Word-like document reader.
 // @author       Codex
 // @match        https://linux.do/*
@@ -17,7 +17,8 @@
 
   const STYLE_ID = "dw-word-ui-style";
   const SHELL_ID = "dw-word-ui-shell";
-  const VERSION = "0.4.2";
+  const VERSION = "0.4.3";
+  let sidebarSignature = "";
 
   const CSS = String.raw`
     :root {
@@ -1853,6 +1854,15 @@
       font-weight: 600;
     }
 
+    .dw-chapter-nav__link.has-unread::after {
+      content: "";
+      width: 6px;
+      height: 6px;
+      margin-left: auto;
+      border-radius: 50%;
+      background: var(--dw-unread);
+    }
+
     html.dw-word-mode.dw-dark-mode #dw-chapter-nav {
       border-color: #454a52;
       color: #c5cbd3;
@@ -2067,11 +2077,81 @@
     if (fab) fab.style.display = enabled ? "none" : "grid";
   }
 
+  function syncChapterNav() {
+    const pane = document.getElementById("dw-chapter-nav");
+    const sourceSections = [...document.querySelectorAll("#d-sidebar .sidebar-section")];
+    if (!pane || sourceSections.length === 0) return false;
+
+    const sections = sourceSections.map((section, sectionIndex) => {
+      const header = (
+        section.querySelector(".sidebar-section-header-text")?.textContent ||
+        section.querySelector(".sidebar-section-header")?.textContent ||
+        (sectionIndex === 0 ? "社区" : "")
+      ).trim();
+      const links = [...section.querySelectorAll("a.sidebar-section-link")].map((link) => ({
+        text: (link.querySelector(".sidebar-section-link-content-text")?.textContent || link.textContent || "").trim(),
+        href: link.getAttribute("href") || "",
+        title: link.getAttribute("title") || "",
+        unread: Boolean(link.querySelector(".sidebar-section-link-suffix.unread, .sidebar-section-link-suffix.new")),
+        external: link.origin && link.origin !== location.origin,
+      })).filter((link) => link.text && link.href);
+      return { header, links };
+    }).filter((section) => section.links.length > 0);
+
+    const signature = JSON.stringify(sections);
+    if (signature === sidebarSignature) {
+      updateChapterNav();
+      return true;
+    }
+    sidebarSignature = signature;
+
+    const title = document.createElement("div");
+    title.className = "dw-chapter-nav__title";
+    title.textContent = "导航窗格";
+    const fragment = document.createDocumentFragment();
+    fragment.appendChild(title);
+
+    let chapterNumber = 0;
+    sections.forEach((section, sectionIndex) => {
+      if (section.header || sectionIndex === 0) {
+        const heading = document.createElement("div");
+        heading.className = "dw-chapter-nav__section";
+        heading.textContent = section.header || "章节";
+        fragment.appendChild(heading);
+      }
+      section.links.forEach((item) => {
+        chapterNumber += 1;
+        const link = document.createElement("a");
+        link.className = "dw-chapter-nav__link";
+        if (item.unread) link.classList.add("has-unread");
+        link.href = item.href;
+        link.title = item.title || item.text;
+        const targetUrl = new URL(item.href, location.origin);
+        link.dataset.dwNavPath = targetUrl.pathname;
+        link.dataset.dwNavOrigin = targetUrl.origin;
+        if (item.external) {
+          link.target = "_blank";
+          link.rel = "noopener noreferrer";
+        }
+        const number = document.createElement("span");
+        number.textContent = `${chapterNumber}.`;
+        link.append(number, document.createTextNode(item.text));
+        fragment.appendChild(link);
+      });
+    });
+
+    pane.replaceChildren(fragment);
+    updateChapterNav();
+    return true;
+  }
+
   function updateChapterNav() {
     const path = location.pathname;
     document.querySelectorAll("#dw-chapter-nav [data-dw-nav-path]").forEach((link) => {
       const target = link.dataset.dwNavPath;
-      link.classList.toggle("is-active", path === target || (target !== "/latest" && path.startsWith(target)));
+      const sameOrigin = !link.dataset.dwNavOrigin || link.dataset.dwNavOrigin === location.origin;
+      const active = sameOrigin && (path === target || (target !== "/" && target !== "/latest" && path.startsWith(target)));
+      link.classList.toggle("is-active", active);
     });
   }
 
@@ -2096,7 +2176,16 @@
         findAndClick(["button[aria-label='通知和帐户']", ".header-dropdown-toggle.current-user"]);
         break;
       case "nav":
-        document.documentElement.classList.toggle("dw-nav-open");
+        {
+          const opening = document.documentElement.classList.toggle("dw-nav-open");
+          if (opening) {
+            const nativeToggle = document.querySelector("button.btn-sidebar-toggle, button[title='边栏']");
+            if (nativeToggle?.getAttribute("aria-expanded") !== "true") nativeToggle?.click();
+            syncChapterNav();
+            setTimeout(syncChapterNav, 250);
+            setTimeout(syncChapterNav, 800);
+          }
+        }
         break;
       case "dark":
         setDarkMode(!document.documentElement.classList.contains("dw-dark-mode"));
@@ -2147,6 +2236,7 @@
     document.body.prepend(fab);
     document.body.prepend(chapterNav);
     document.body.prepend(shell);
+    syncChapterNav();
     updateChapterNav();
     updateDocumentTitle();
   }
@@ -2168,6 +2258,7 @@
         scheduled = false;
         injectShell();
         updateDocumentTitle();
+        syncChapterNav();
       });
     });
 
