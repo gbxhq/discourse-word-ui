@@ -1,10 +1,13 @@
 // ==UserScript==
 // @name         Discourse Word UI
 // @namespace    codex.local
-// @version      0.3.0
+// @version      0.3.1
 // @description  Turn a Discourse site into a local Word-like document reader.
 // @author       Codex
 // @match        https://linux.do/*
+// @homepageURL  https://github.com/gbxhq/discourse-word-ui
+// @updateURL    https://raw.githubusercontent.com/gbxhq/discourse-word-ui/main/discourse-word-ui.user.js
+// @downloadURL  https://raw.githubusercontent.com/gbxhq/discourse-word-ui/main/discourse-word-ui.user.js
 // @run-at       document-start
 // @grant        none
 // ==/UserScript==
@@ -14,6 +17,7 @@
 
   const STYLE_ID = "dw-word-ui-style";
   const SHELL_ID = "dw-word-ui-shell";
+  const VERSION = "0.3.1";
 
   const CSS = String.raw`
     :root {
@@ -1399,6 +1403,7 @@
 
   function boot() {
     document.documentElement.classList.add("dw-word-mode");
+    document.documentElement.dataset.dwVersion = VERSION;
     injectStyle();
     injectShell();
 
