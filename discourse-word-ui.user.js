@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Discourse Word UI
 // @namespace    codex.local
-// @version      0.3.1
+// @version      0.3.2
 // @description  Turn a Discourse site into a local Word-like document reader.
 // @author       Codex
 // @match        https://linux.do/*
@@ -17,7 +17,7 @@
 
   const STYLE_ID = "dw-word-ui-style";
   const SHELL_ID = "dw-word-ui-shell";
-  const VERSION = "0.3.1";
+  const VERSION = "0.3.2";
 
   const CSS = String.raw`
     :root {
@@ -1096,11 +1096,18 @@
       border-radius: 2px !important;
       color: #444 !important;
       background: #fff !important;
-      font-size: 0 !important;
+      font-size: 14px !important;
     }
 
     html.dw-word-mode .topic-post .post-action-menu__reply .d-button-label {
       display: none !important;
+    }
+
+    html.dw-word-mode .topic-post .post-action-menu__reply svg {
+      display: block !important;
+      width: 14px !important;
+      height: 14px !important;
+      font-size: 14px !important;
     }
 
     html.dw-word-mode .topic-post .post-action-menu__reply:hover,
@@ -1138,11 +1145,18 @@
       border-radius: 2px !important;
       background: var(--dw-word-blue) !important;
       color: #fff !important;
-      font-size: 0 !important;
+      font-size: 14px !important;
     }
 
     html.dw-word-mode .topic-footer-main-buttons__actions > .create.topic-footer-button .d-button-label {
       display: none !important;
+    }
+
+    html.dw-word-mode .topic-footer-main-buttons__actions > .create.topic-footer-button svg {
+      display: block !important;
+      width: 15px !important;
+      height: 15px !important;
+      font-size: 15px !important;
     }
 
     /* Reuse the real Discourse account control so avatar badges and the full
