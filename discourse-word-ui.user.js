@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Discourse Word UI
 // @namespace    codex.local
-// @version      0.3.2
+// @version      0.4.0
 // @description  Turn a Discourse site into a local Word-like document reader.
 // @author       Codex
 // @match        https://linux.do/*
@@ -17,7 +17,7 @@
 
   const STYLE_ID = "dw-word-ui-style";
   const SHELL_ID = "dw-word-ui-shell";
-  const VERSION = "0.3.2";
+  const VERSION = "0.4.0";
 
   const CSS = String.raw`
     :root {
@@ -31,7 +31,7 @@
       --dw-text: #202020;
       --dw-muted: #666666;
       --dw-unread: #0f6cbd;
-      --dw-shell-height: 112px;
+      --dw-shell-height: 124px;
       --dw-sidebar-width: 250px;
       --dw-page-width: 980px;
       --dw-shadow: 0 1px 4px rgba(0, 0, 0, 0.18);
@@ -90,6 +90,28 @@
       gap: 4px;
       padding-right: 34px;
     }
+
+    .dw-quick-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 1px;
+      margin-right: 5px;
+    }
+
+    .dw-quick-action {
+      width: 22px;
+      height: 24px;
+      display: grid;
+      place-items: center;
+      padding: 0;
+      border: 0;
+      color: rgba(255,255,255,.9);
+      background: transparent;
+      font: 15px/1 "Segoe UI", sans-serif;
+      cursor: pointer;
+    }
+
+    .dw-quick-action:hover { background: rgba(255,255,255,.16); }
 
     .dw-word-mark {
       width: 22px;
@@ -185,7 +207,7 @@
     }
 
     .dw-ribbon {
-      height: 46px;
+      height: 58px;
       display: flex;
       align-items: stretch;
       padding: 4px 12px 3px;
@@ -234,6 +256,33 @@
 
     .dw-command__glyph.is-italic { font-style: italic; }
     .dw-command__glyph.is-underline { text-decoration: underline; }
+
+    .dw-command__glyph.is-small {
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .dw-command__label.is-muted { color: #6d6d6d; }
+
+    .dw-command.is-wide {
+      min-width: 62px;
+      flex-direction: column;
+      gap: 2px;
+      font-size: 10px;
+    }
+
+    .dw-command.is-wide .dw-command__glyph { font-size: 18px; }
+
+    .dw-ribbon-select {
+      height: 26px;
+      min-width: 72px;
+      padding: 0 7px;
+      border: 1px solid #c9c9c9;
+      border-radius: 1px;
+      color: #333;
+      background: #fff;
+      font: 11px "Segoe UI", "Microsoft YaHei", sans-serif;
+    }
 
     html.dw-word-mode .d-header-wrap,
     html.dw-word-mode .d-header {
@@ -1244,9 +1293,300 @@
       color: #202020 !important;
     }
 
+    /* Keep the native search button in the Word title bar. Its menu remains
+       owned by Discourse, so keyboard search and recent results still work. */
+    html.dw-word-mode .d-header .d-header-icons > li.search-dropdown {
+      display: flex !important;
+      position: fixed !important;
+      top: 3px !important;
+      right: 43px !important;
+      z-index: 10002 !important;
+      width: 30px !important;
+      height: 30px !important;
+      align-items: center !important;
+      justify-content: center !important;
+      visibility: visible !important;
+      pointer-events: auto !important;
+    }
+
+    html.dw-word-mode .d-header #search-button {
+      display: flex !important;
+      width: 30px !important;
+      height: 30px !important;
+      align-items: center !important;
+      justify-content: center !important;
+      padding: 0 !important;
+      color: #fff !important;
+      background: transparent !important;
+    }
+
+    html.dw-word-mode .d-header #search-button svg {
+      display: block !important;
+      width: 18px !important;
+      height: 18px !important;
+      font-size: 18px !important;
+    }
+
+    html.dw-word-mode .d-header .search-menu,
+    html.dw-word-mode .d-header .search-menu-container,
+    html.dw-word-mode .d-header .search-menu-panel {
+      z-index: 10003 !important;
+    }
+
+    html.dw-restored #dw-word-ui-shell {
+      display: none !important;
+    }
+
+    html.dw-restored body { padding-top: 0 !important; }
+
+    #dw-restore-fab {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      z-index: 10050;
+      width: 38px;
+      height: 38px;
+      display: none;
+      place-items: center;
+      border: 0;
+      border-radius: 50%;
+      color: #fff;
+      background: var(--dw-word-blue);
+      box-shadow: 0 2px 8px rgba(0,0,0,.25);
+      font: 700 16px/1 "Segoe UI", sans-serif;
+      cursor: pointer;
+    }
+
+    html.dw-restored #dw-restore-fab { display: grid !important; }
+
+    html.dw-word-mode.dw-dark-mode {
+      --dw-canvas: #1e2023;
+      --dw-panel: #282b30;
+      --dw-paper: #25272b;
+      --dw-border: #454a52;
+      --dw-text: #edf1f5;
+      --dw-muted: #aeb6c1;
+      --dw-word-blue: #2b78d0;
+      --dw-word-blue-dark: #1d5ea9;
+      --dw-word-blue-light: #253c5b;
+      --dw-shadow: 0 1px 5px rgba(0, 0, 0, .45);
+    }
+
+    html.dw-word-mode.dw-dark-mode #dw-word-ui-shell,
+    html.dw-word-mode.dw-dark-mode .dw-ribbon-tabs,
+    html.dw-word-mode.dw-dark-mode .dw-ribbon {
+      color: #edf1f5 !important;
+      background: #25282d !important;
+      border-color: #424750 !important;
+    }
+
+    html.dw-word-mode.dw-dark-mode .dw-titlebar { background: #123f76 !important; }
+    html.dw-word-mode.dw-dark-mode .dw-tab { color: #d6dce3; }
+    html.dw-word-mode.dw-dark-mode .dw-tab.is-active { color: #8fc2ff; }
+    html.dw-word-mode.dw-dark-mode .dw-command { color: #e8edf2; }
+    html.dw-word-mode.dw-dark-mode .dw-command:hover { background: #363b43; }
+    html.dw-word-mode.dw-dark-mode .dw-command__label.is-muted { color: #aeb6c1; }
+    html.dw-word-mode.dw-dark-mode .dw-ribbon-select {
+      border-color: #59616c;
+      color: #edf1f5;
+      background: #30343a;
+    }
+
+    html.dw-word-mode.dw-dark-mode #main-outlet,
+    html.dw-word-mode.dw-dark-mode #topic-title,
+    html.dw-word-mode.dw-dark-mode .topic-post,
+    html.dw-word-mode.dw-dark-mode article.boxed,
+    html.dw-word-mode.dw-dark-mode .topic-list-item,
+    html.dw-word-mode.dw-dark-mode .container.posts,
+    html.dw-word-mode.dw-dark-mode .container.posts > .row {
+      color: var(--dw-text) !important;
+      background: var(--dw-paper) !important;
+      border-color: var(--dw-border) !important;
+    }
+
+    html.dw-word-mode.dw-dark-mode #list-area::before,
+    html.dw-word-mode.dw-dark-mode #topic-title h1,
+    html.dw-word-mode.dw-dark-mode #topic-title .fancy-title,
+    html.dw-word-mode.dw-dark-mode .topic-list-item .link-top-line a.title,
+    html.dw-word-mode.dw-dark-mode .topic-post .cooked,
+    html.dw-word-mode.dw-dark-mode .topic-meta-data .names a {
+      color: var(--dw-text) !important;
+    }
+
+    html.dw-word-mode.dw-dark-mode .topic-list-item:hover td.main-link {
+      background: #2b3440 !important;
+    }
+
+    html.dw-word-mode.dw-dark-mode .topic-post .cooked blockquote,
+    html.dw-word-mode.dw-dark-mode .topic-post .cooked pre {
+      border-color: #526276 !important;
+      background: #202328 !important;
+      color: #d6dce3 !important;
+    }
+
+    html.dw-word-mode.dw-dark-mode .topic-post .post-action-menu__reply,
+    html.dw-word-mode.dw-dark-mode .topic-post .discourse-reactions-reaction-button .reaction-button {
+      border-color: #59616c !important;
+      color: #e8edf2 !important;
+      background: #30343a !important;
+    }
+
+    html.dw-word-mode.dw-dark-mode .d-header .user-menu-dropdown-wrapper .user-menu {
+      color: #edf1f5 !important;
+      background: #292d33 !important;
+    }
+
+    /* List controls are the document's navigation bar: keep the useful
+       filters and counters while removing the forum-card presentation. */
+    html.dw-word-mode #main-outlet:has(#list-area) .list-controls {
+      display: block !important;
+      width: 100% !important;
+      margin: 0 !important;
+      padding: 14px 0 0 !important;
+      background: var(--dw-paper) !important;
+    }
+
+    html.dw-word-mode #main-outlet:has(#list-area) .list-controls > .container {
+      width: 100% !important;
+      max-width: none !important;
+      margin: 0 !important;
+      padding: 0 !important;
+    }
+
+    html.dw-word-mode #main-outlet:has(#list-area) .navigation-container {
+      display: flex !important;
+      flex-wrap: wrap !important;
+      align-items: center !important;
+      gap: 8px !important;
+      min-height: 40px !important;
+      padding: 0 0 10px !important;
+      border-bottom: 1px solid var(--dw-border) !important;
+      background: transparent !important;
+    }
+
+    html.dw-word-mode #main-outlet:has(#list-area) .category-breadcrumb,
+    html.dw-word-mode #main-outlet:has(#list-area) .nav-pills {
+      display: flex !important;
+      flex-wrap: wrap !important;
+      align-items: center !important;
+      gap: 4px !important;
+      margin: 0 !important;
+      padding: 0 !important;
+    }
+
+    html.dw-word-mode #main-outlet:has(#list-area) .navigation-container .select-kit-header,
+    html.dw-word-mode #main-outlet:has(#list-area) .navigation-container .btn,
+    html.dw-word-mode #main-outlet:has(#list-area) .navigation-container a {
+      min-height: 30px !important;
+      border-radius: 2px !important;
+    }
+
+    html.dw-word-mode #main-outlet:has(#list-area) .navigation-container .nav-pills > li > a,
+    html.dw-word-mode #main-outlet:has(#list-area) .navigation-container .nav-pills > li > button {
+      padding: 6px 10px !important;
+      color: var(--dw-muted) !important;
+      background: transparent !important;
+    }
+
+    html.dw-word-mode #main-outlet:has(#list-area) .navigation-container .nav-pills > li.active > a,
+    html.dw-word-mode #main-outlet:has(#list-area) .navigation-container .nav-pills > li > a.active,
+    html.dw-word-mode #main-outlet:has(#list-area) .navigation-container .nav-pills > li.active > button {
+      color: var(--dw-word-blue) !important;
+      box-shadow: inset 0 -2px 0 var(--dw-word-blue) !important;
+    }
+
+    html.dw-word-mode #main-outlet:has(#list-area) .topic-replies-toggle-wrapper {
+      display: flex !important;
+      align-items: center !important;
+      gap: 4px !important;
+      width: 100% !important;
+      min-height: 35px !important;
+      padding: 8px 0 4px !important;
+      border-bottom: 1px solid var(--dw-border) !important;
+      background: transparent !important;
+    }
+
+    html.dw-word-mode #main-outlet:has(#list-area) .topics-replies-toggle {
+      min-height: 28px !important;
+      padding: 4px 10px !important;
+      border: 0 !important;
+      border-bottom: 2px solid transparent !important;
+      border-radius: 0 !important;
+      color: var(--dw-muted) !important;
+      background: transparent !important;
+      font-size: 12px !important;
+    }
+
+    html.dw-word-mode #main-outlet:has(#list-area) .topics-replies-toggle.active {
+      border-bottom-color: var(--dw-word-blue) !important;
+      color: var(--dw-word-blue) !important;
+    }
+
+    html.dw-word-mode #main-outlet:has(#list-area) .topic-list {
+      table-layout: auto !important;
+    }
+
+    html.dw-word-mode #main-outlet:has(#list-area) .topic-list-item td.main-link {
+      width: auto !important;
+      min-width: 0 !important;
+    }
+
+    html.dw-word-mode #main-outlet:has(#list-area) .topic-list-item td:not(.main-link):not(.posters) {
+      display: table-cell !important;
+      padding: 0 5px !important;
+      border-bottom: 1px solid #e2e2e2 !important;
+      color: var(--dw-muted) !important;
+      vertical-align: middle !important;
+      white-space: nowrap !important;
+    }
+
+    html.dw-word-mode #main-outlet:has(#list-area) .topic-list-item .posters {
+      display: none !important;
+    }
+
+    html.dw-word-mode #main-outlet:has(#list-area) .topic-list-item td.posts,
+    html.dw-word-mode #main-outlet:has(#list-area) .topic-list-item td.posts-map,
+    html.dw-word-mode #main-outlet:has(#list-area) .topic-list-item td.views,
+    html.dw-word-mode #main-outlet:has(#list-area) .topic-list-item td.activity {
+      width: 52px !important;
+      min-width: 52px !important;
+      text-align: right !important;
+      font-size: 11px !important;
+    }
+
+    html.dw-word-mode #main-outlet:has(#list-area) .topic-list-item td.posts::before,
+    html.dw-word-mode #main-outlet:has(#list-area) .topic-list-item td.posts-map::before {
+      content: "回复";
+      display: block;
+      color: var(--dw-muted);
+      font-size: 10px;
+    }
+
+    html.dw-word-mode #main-outlet:has(#list-area) .topic-list-item td.views::before {
+      content: "浏览";
+      display: block;
+      color: var(--dw-muted);
+      font-size: 10px;
+    }
+
+    html.dw-word-mode #main-outlet:has(#list-area) .topic-list-item td.activity::before {
+      content: "更新";
+      display: block;
+      color: var(--dw-muted);
+      font-size: 10px;
+    }
+
+    html.dw-word-mode #main-outlet:has(#list-area) .topic-list-item .relative-date {
+      display: inline !important;
+    }
+
+    html.dw-word-mode.dw-dark-mode #main-outlet:has(#list-area) .topic-list-item td:not(.main-link):not(.posters) {
+      border-color: var(--dw-border) !important;
+    }
+
     @media (max-width: 640px) {
       :root {
-        --dw-shell-height: 92px;
+        --dw-shell-height: 100px;
         --dw-sidebar-width: 0px;
       }
 
@@ -1302,6 +1642,11 @@
   const SHELL_HTML = `
     <div class="dw-titlebar">
       <div class="dw-titlebar__left">
+        <div class="dw-quick-actions" aria-label="快速访问工具栏">
+          <button class="dw-quick-action" type="button" title="保存" aria-label="保存">▣</button>
+          <button class="dw-quick-action" type="button" title="撤销" aria-label="撤销">↶</button>
+          <button class="dw-quick-action" type="button" title="重做" aria-label="重做">↷</button>
+        </div>
         <span class="dw-word-mark" aria-hidden="true">W</span>
         <span class="dw-autosave"><span>自动保存</span><span class="dw-switch" aria-hidden="true"></span></span>
       </div>
@@ -1309,35 +1654,57 @@
         <span class="dw-document-title">论坛阅读.docx - Word</span>
       </div>
       <div class="dw-titlebar__right">
-        <button class="dw-title-button" type="button" data-dw-action="search" title="搜索" aria-label="搜索">⌕</button>
+        <button class="dw-title-button" type="button" data-dw-action="search" title="打开论坛搜索" aria-label="打开论坛搜索">⌕</button>
+        <button class="dw-title-button" type="button" data-dw-action="dark" title="切换暗黑主题" aria-label="切换暗黑主题" aria-pressed="false">◐</button>
+        <button class="dw-title-button" type="button" data-dw-action="restore" title="临时还原原 UI" aria-label="临时还原原 UI">↺</button>
       </div>
     </div>
     <div class="dw-ribbon-tabs" aria-label="Word 功能区">
       <span class="dw-tab">文件</span>
       <span class="dw-tab is-active">开始</span>
       <span class="dw-tab">插入</span>
+      <span class="dw-tab">绘图</span>
+      <span class="dw-tab">设计</span>
       <span class="dw-tab">布局</span>
       <span class="dw-tab">引用</span>
       <span class="dw-tab">审阅</span>
       <span class="dw-tab">视图</span>
+      <span class="dw-tab">帮助</span>
     </div>
     <div class="dw-ribbon">
       <div class="dw-group">
-        <button class="dw-command" type="button" data-dw-action="home" title="打开话题列表"><span class="dw-command__glyph">W</span><span class="dw-command__label">话题</span></button>
-        <button class="dw-command" type="button" data-dw-action="new" title="新建话题"><span class="dw-command__glyph">＋</span><span class="dw-command__label">新建</span></button>
+        <button class="dw-command is-wide" type="button" data-dw-action="home" title="打开话题列表"><span class="dw-command__glyph">W</span><span class="dw-command__label">话题</span></button>
+        <button class="dw-command is-wide" type="button" data-dw-action="new" title="新建话题"><span class="dw-command__glyph">＋</span><span class="dw-command__label">新建</span></button>
       </div>
-      <div class="dw-group" aria-label="文本格式示意">
+      <div class="dw-group">
+        <button class="dw-command is-wide" type="button" title="粘贴"><span class="dw-command__glyph">▣</span><span class="dw-command__label">粘贴</span></button>
+        <button class="dw-command" type="button" title="剪切"><span class="dw-command__glyph">✂</span></button>
+        <button class="dw-command" type="button" title="复制"><span class="dw-command__glyph">▢</span></button>
+      </div>
+      <div class="dw-group">
+        <select class="dw-ribbon-select" aria-label="字体"><option>Calibri</option></select>
+        <select class="dw-ribbon-select" aria-label="字号"><option>12</option></select>
         <span class="dw-command" title="粗体"><span class="dw-command__glyph">B</span></span>
         <span class="dw-command" title="斜体"><span class="dw-command__glyph is-italic">I</span></span>
         <span class="dw-command" title="下划线"><span class="dw-command__glyph is-underline">U</span></span>
       </div>
       <div class="dw-group">
-        <button class="dw-command" type="button" data-dw-action="unread" title="查看未读话题"><span class="dw-command__glyph">•</span><span class="dw-command__label">未读</span></button>
-        <button class="dw-command" type="button" data-dw-action="latest" title="查看最新话题"><span class="dw-command__glyph">≡</span><span class="dw-command__label">最新</span></button>
+        <span class="dw-command" title="项目符号"><span class="dw-command__glyph is-small">☷</span></span>
+        <span class="dw-command" title="左对齐"><span class="dw-command__glyph is-small">≡</span></span>
+        <span class="dw-command" title="行距"><span class="dw-command__glyph is-small">↕</span></span>
       </div>
       <div class="dw-group">
-        <button class="dw-command" type="button" data-dw-action="nav" title="显示或隐藏导航窗格"><span class="dw-command__glyph">▤</span><span class="dw-command__label">导航窗格</span></button>
-        <button class="dw-command" type="button" data-dw-action="print" title="打印当前文档"><span class="dw-command__glyph">▣</span><span class="dw-command__label">打印</span></button>
+        <button class="dw-command is-wide" type="button" data-dw-action="unread" title="查看未读话题"><span class="dw-command__glyph">•</span><span class="dw-command__label">未读</span></button>
+        <button class="dw-command is-wide" type="button" data-dw-action="latest" title="查看最新话题"><span class="dw-command__glyph">≡</span><span class="dw-command__label">最新</span></button>
+      </div>
+      <div class="dw-group">
+        <button class="dw-command is-wide" type="button" data-dw-action="search" title="打开论坛搜索"><span class="dw-command__glyph">⌕</span><span class="dw-command__label">搜索</span></button>
+        <button class="dw-command is-wide" type="button" data-dw-action="nav" title="显示或隐藏导航窗格"><span class="dw-command__glyph">▤</span><span class="dw-command__label">导航</span></button>
+        <button class="dw-command is-wide" type="button" data-dw-action="print" title="打印当前文档"><span class="dw-command__glyph">▣</span><span class="dw-command__label">打印</span></button>
+      </div>
+      <div class="dw-group">
+        <button class="dw-command is-wide" type="button" data-dw-action="dark" title="切换暗黑主题"><span class="dw-command__glyph">◐</span><span class="dw-command__label">暗黑</span></button>
+        <button class="dw-command is-wide" type="button" data-dw-action="restore" title="临时还原原 UI"><span class="dw-command__glyph">↺</span><span class="dw-command__label">还原</span></button>
       </div>
     </div>
   `;
@@ -1354,6 +1721,11 @@
     for (const selector of selectors) {
       const element = document.querySelector(selector);
       if (element instanceof HTMLElement) {
+        const rect = element.getBoundingClientRect();
+        const styles = getComputedStyle(element);
+        if (styles.display === "none" || styles.visibility !== "visible" || rect.width === 0 || rect.height === 0) {
+          continue;
+        }
         element.click();
         return true;
       }
@@ -1364,6 +1736,27 @@
   function go(path) {
     const target = new URL(path, location.origin).href;
     if (location.href !== target) location.assign(target);
+  }
+
+  function setDarkMode(enabled) {
+    document.documentElement.classList.toggle("dw-dark-mode", enabled);
+    try {
+      localStorage.setItem("dw-dark-mode", enabled ? "1" : "0");
+    } catch {}
+    document.querySelectorAll('[data-dw-action="dark"]').forEach((button) => {
+      button.setAttribute("aria-pressed", String(enabled));
+      button.title = enabled ? "切换浅色主题" : "切换暗黑主题";
+    });
+  }
+
+  function setWordMode(enabled) {
+    const root = document.documentElement;
+    const shell = document.getElementById(SHELL_ID);
+    const fab = document.getElementById("dw-restore-fab");
+    root.classList.toggle("dw-word-mode", enabled);
+    root.classList.toggle("dw-restored", !enabled);
+    if (shell) shell.style.display = enabled ? "" : "none";
+    if (fab) fab.style.display = enabled ? "none" : "grid";
   }
 
   function handleAction(action) {
@@ -1379,13 +1772,24 @@
         if (!findAndClick(["#create-topic", ".create-topic", "button[title*='新话题']"])) go("/new-topic");
         break;
       case "search":
-        findAndClick(["button[aria-label='搜索']", ".search-dropdown", ".header-dropdown-toggle.search-dropdown"]);
+        if (!findAndClick(["#search-button", ".search-menu .search-icon", "button[aria-label='搜索']", ".search-dropdown button", ".header-dropdown-toggle.search-dropdown button"])) {
+          go("/search?expanded=true");
+        }
         break;
       case "account":
         findAndClick(["button[aria-label='通知和帐户']", ".header-dropdown-toggle.current-user"]);
         break;
       case "nav":
         document.documentElement.classList.toggle("dw-nav-open");
+        break;
+      case "dark":
+        setDarkMode(!document.documentElement.classList.contains("dw-dark-mode"));
+        break;
+      case "restore":
+        setWordMode(false);
+        break;
+      case "restore-word":
+        setWordMode(true);
         break;
       case "print":
         window.print();
@@ -1411,6 +1815,14 @@
       const button = event.target.closest("[data-dw-action]");
       if (button) handleAction(button.dataset.dwAction);
     });
+    const fab = document.createElement("button");
+    fab.id = "dw-restore-fab";
+    fab.type = "button";
+    fab.title = "恢复 Word UI";
+    fab.setAttribute("aria-label", "恢复 Word UI");
+    fab.textContent = "W";
+    fab.addEventListener("click", () => handleAction("restore-word"));
+    document.body.prepend(fab);
     document.body.prepend(shell);
     updateDocumentTitle();
   }
@@ -1418,6 +1830,9 @@
   function boot() {
     document.documentElement.classList.add("dw-word-mode");
     document.documentElement.dataset.dwVersion = VERSION;
+    try {
+      setDarkMode(localStorage.getItem("dw-dark-mode") === "1");
+    } catch {}
     injectStyle();
     injectShell();
 
