@@ -25,6 +25,8 @@
 3. 将 `discourse-word-ui.user.js` 的完整内容粘贴进去并保存。
 4. 重新打开或刷新 `linux.do`。
 
+也可以直接打开 [最新版 Raw 脚本](https://raw.githubusercontent.com/gbxhq/discourse-word-ui/main/discourse-word-ui.user.js)，由用户脚本扩展安装。脚本已包含 `@updateURL` 和 `@downloadURL`，后续会从 GitHub 检查更新。
+
 如果要用于其他 Discourse 站点，请把脚本头部的：
 
 ```text
