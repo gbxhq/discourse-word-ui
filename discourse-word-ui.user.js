@@ -1009,6 +1009,128 @@
       display: none !important;
     }
 
+    /* Keep the real Discourse controls wired up, but present them as a small
+       document toolbar below each post. */
+    html.dw-word-mode .topic-post .post__menu-area,
+    html.dw-word-mode .topic-post .post-menu-area {
+      display: block !important;
+      width: 100% !important;
+      min-height: 30px !important;
+      margin: 18px 0 0 !important;
+      padding: 0 !important;
+    }
+
+    html.dw-word-mode .topic-post .post-controls {
+      display: flex !important;
+      justify-content: flex-end !important;
+      width: 100% !important;
+      min-height: 30px !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      opacity: 1 !important;
+    }
+
+    html.dw-word-mode .topic-post .post-controls .actions {
+      display: flex !important;
+      align-items: center !important;
+      justify-content: flex-end !important;
+      gap: 6px !important;
+      width: auto !important;
+      margin: 0 !important;
+    }
+
+    html.dw-word-mode .topic-post .post-controls .actions > * {
+      display: none !important;
+      margin: 0 !important;
+    }
+
+    html.dw-word-mode .topic-post .post-controls .actions > .discourse-reactions-actions-button-shim,
+    html.dw-word-mode .topic-post .post-controls .actions > .post-action-menu__reply {
+      display: flex !important;
+    }
+
+    html.dw-word-mode .topic-post .discourse-reactions-actions-button-shim,
+    html.dw-word-mode .topic-post .discourse-reactions-actions,
+    html.dw-word-mode .topic-post .discourse-reactions-reaction-button {
+      display: flex !important;
+      align-items: center !important;
+    }
+
+    html.dw-word-mode .topic-post .discourse-reactions-reaction-button .reaction-button {
+      width: auto !important;
+      min-width: 56px !important;
+      height: 30px !important;
+      padding: 0 9px !important;
+      border: 1px solid #c9c9c9 !important;
+      border-radius: 2px !important;
+      color: #444 !important;
+      background: #fff !important;
+      font-size: 12px !important;
+      line-height: 28px !important;
+    }
+
+    html.dw-word-mode .topic-post .discourse-reactions-reaction-button .reaction-button:hover,
+    html.dw-word-mode .topic-post .discourse-reactions-reaction-button .reaction-button:focus-visible {
+      border-color: var(--dw-word-blue) !important;
+      color: var(--dw-word-blue) !important;
+      background: #f3f7fd !important;
+    }
+
+    html.dw-word-mode .topic-post .discourse-reactions-reaction-button .reaction-button::after {
+      content: "赞";
+      margin-left: 5px;
+      font-family: "Segoe UI", "Microsoft YaHei", sans-serif;
+      font-size: 12px;
+    }
+
+    html.dw-word-mode .topic-post .post-action-menu__reply {
+      display: inline-flex !important;
+      align-items: center !important;
+      height: 30px !important;
+      padding: 0 10px !important;
+      border: 1px solid #c9c9c9 !important;
+      border-radius: 2px !important;
+      color: #444 !important;
+      background: #fff !important;
+      font-size: 12px !important;
+    }
+
+    html.dw-word-mode .topic-post .post-action-menu__reply:hover,
+    html.dw-word-mode .topic-post .post-action-menu__reply:focus-visible {
+      border-color: var(--dw-word-blue) !important;
+      color: var(--dw-word-blue) !important;
+      background: #f3f7fd !important;
+    }
+
+    html.dw-word-mode .topic-footer-main-buttons {
+      display: block !important;
+      margin: 22px 0 0 !important;
+      padding: 16px 0 0 !important;
+      border-top: 1px solid #e2e2e2 !important;
+    }
+
+    html.dw-word-mode .topic-footer-main-buttons__actions {
+      display: flex !important;
+      justify-content: flex-end !important;
+      gap: 8px !important;
+    }
+
+    html.dw-word-mode .topic-footer-main-buttons__actions > * {
+      display: none !important;
+    }
+
+    html.dw-word-mode .topic-footer-main-buttons__actions > .create.topic-footer-button {
+      display: inline-flex !important;
+      align-items: center !important;
+      height: 32px !important;
+      padding: 0 13px !important;
+      border: 1px solid var(--dw-word-blue) !important;
+      border-radius: 2px !important;
+      background: var(--dw-word-blue) !important;
+      color: #fff !important;
+      font-size: 13px !important;
+    }
+
     @media (max-width: 640px) {
       :root {
         --dw-shell-height: 92px;
