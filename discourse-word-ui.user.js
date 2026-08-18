@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Discourse Word UI
 // @namespace    codex.local
-// @version      0.2.0
+// @version      0.3.0
 // @description  Turn a Discourse site into a local Word-like document reader.
 // @author       Codex
 // @match        https://linux.do/*
@@ -81,7 +81,11 @@
 
     .dw-titlebar__left { gap: 9px; }
     .dw-titlebar__center { justify-content: center; }
-    .dw-titlebar__right { justify-content: flex-end; gap: 4px; }
+    .dw-titlebar__right {
+      justify-content: flex-end;
+      gap: 4px;
+      padding-right: 34px;
+    }
 
     .dw-word-mark {
       width: 22px;
@@ -1058,9 +1062,10 @@
 
     html.dw-word-mode .topic-post .discourse-reactions-reaction-button .reaction-button {
       width: auto !important;
-      min-width: 56px !important;
+      min-width: 30px !important;
       height: 30px !important;
-      padding: 0 9px !important;
+      justify-content: center !important;
+      padding: 0 !important;
       border: 1px solid #c9c9c9 !important;
       border-radius: 2px !important;
       color: #444 !important;
@@ -1076,23 +1081,22 @@
       background: #f3f7fd !important;
     }
 
-    html.dw-word-mode .topic-post .discourse-reactions-reaction-button .reaction-button::after {
-      content: "赞";
-      margin-left: 5px;
-      font-family: "Segoe UI", "Microsoft YaHei", sans-serif;
-      font-size: 12px;
-    }
-
     html.dw-word-mode .topic-post .post-action-menu__reply {
       display: inline-flex !important;
       align-items: center !important;
+      justify-content: center !important;
+      width: 30px !important;
       height: 30px !important;
-      padding: 0 10px !important;
+      padding: 0 !important;
       border: 1px solid #c9c9c9 !important;
       border-radius: 2px !important;
       color: #444 !important;
       background: #fff !important;
-      font-size: 12px !important;
+      font-size: 0 !important;
+    }
+
+    html.dw-word-mode .topic-post .post-action-menu__reply .d-button-label {
+      display: none !important;
     }
 
     html.dw-word-mode .topic-post .post-action-menu__reply:hover,
@@ -1122,13 +1126,104 @@
     html.dw-word-mode .topic-footer-main-buttons__actions > .create.topic-footer-button {
       display: inline-flex !important;
       align-items: center !important;
+      justify-content: center !important;
+      width: 32px !important;
       height: 32px !important;
-      padding: 0 13px !important;
+      padding: 0 !important;
       border: 1px solid var(--dw-word-blue) !important;
       border-radius: 2px !important;
       background: var(--dw-word-blue) !important;
       color: #fff !important;
-      font-size: 13px !important;
+      font-size: 0 !important;
+    }
+
+    html.dw-word-mode .topic-footer-main-buttons__actions > .create.topic-footer-button .d-button-label {
+      display: none !important;
+    }
+
+    /* Reuse the real Discourse account control so avatar badges and the full
+       notification menu remain native and functional. */
+    html.dw-word-mode .d-header .panel {
+      display: flex !important;
+      position: fixed !important;
+      top: 0 !important;
+      right: 8px !important;
+      z-index: 10001 !important;
+      width: auto !important;
+      height: 36px !important;
+      align-items: center !important;
+      overflow: visible !important;
+      visibility: visible !important;
+      pointer-events: auto !important;
+    }
+
+    html.dw-word-mode .d-header-wrap {
+      z-index: 10002 !important;
+      pointer-events: none !important;
+    }
+
+    html.dw-word-mode .d-header {
+      pointer-events: none !important;
+    }
+
+    html.dw-word-mode .d-header .panel > .header-buttons,
+    html.dw-word-mode .d-header .d-header-icons > li:not(#current-user) {
+      display: none !important;
+    }
+
+    html.dw-word-mode .d-header .d-header-icons,
+    html.dw-word-mode .d-header #current-user,
+    html.dw-word-mode .d-header #toggle-current-user {
+      display: flex !important;
+      align-items: center !important;
+      overflow: visible !important;
+      visibility: visible !important;
+      pointer-events: auto !important;
+    }
+
+    html.dw-word-mode .d-header .d-header-icons {
+      height: 36px !important;
+      margin: 0 !important;
+    }
+
+    html.dw-word-mode .d-header #current-user,
+    html.dw-word-mode .d-header #toggle-current-user {
+      width: 30px !important;
+      height: 30px !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      border: 0 !important;
+      background: transparent !important;
+    }
+
+    html.dw-word-mode .d-header #toggle-current-user img.avatar {
+      display: block !important;
+      width: 26px !important;
+      height: 26px !important;
+      min-width: 26px !important;
+      border: 1px solid rgba(255, 255, 255, 0.72) !important;
+      border-radius: 50% !important;
+      box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.14) !important;
+    }
+
+    html.dw-word-mode .d-header #current-user .badge-notification {
+      visibility: visible !important;
+      pointer-events: none !important;
+    }
+
+    html.dw-word-mode .d-header .user-menu-dropdown-wrapper,
+    html.dw-word-mode .d-header .user-menu-dropdown-wrapper .user-menu,
+    html.dw-word-mode .d-header .user-menu-dropdown-wrapper .menu-panel {
+      overflow: visible !important;
+      visibility: visible !important;
+      pointer-events: auto !important;
+    }
+
+    html.dw-word-mode .d-header .user-menu-dropdown-wrapper .user-menu {
+      top: 36px !important;
+      right: 0 !important;
+      max-height: calc(100vh - 44px) !important;
+      color: #202020 !important;
     }
 
     @media (max-width: 640px) {
@@ -1197,7 +1292,6 @@
       </div>
       <div class="dw-titlebar__right">
         <button class="dw-title-button" type="button" data-dw-action="search" title="搜索" aria-label="搜索">⌕</button>
-        <button class="dw-title-button" type="button" data-dw-action="account" title="帐户和通知" aria-label="帐户和通知">●</button>
       </div>
     </div>
     <div class="dw-ribbon-tabs" aria-label="Word 功能区">
