@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Discourse Word UI
 // @namespace    codex.local
-// @version      0.4.0
+// @version      0.4.1
 // @description  Turn a Discourse site into a local Word-like document reader.
 // @author       Codex
 // @match        https://linux.do/*
@@ -17,7 +17,7 @@
 
   const STYLE_ID = "dw-word-ui-style";
   const SHELL_ID = "dw-word-ui-shell";
-  const VERSION = "0.4.0";
+  const VERSION = "0.4.1";
 
   const CSS = String.raw`
     :root {
@@ -1462,6 +1462,7 @@
       padding: 0 0 10px !important;
       border-bottom: 1px solid var(--dw-border) !important;
       background: transparent !important;
+      box-shadow: none !important;
     }
 
     html.dw-word-mode #main-outlet:has(#list-area) .category-breadcrumb,
@@ -1493,6 +1494,46 @@
     html.dw-word-mode #main-outlet:has(#list-area) .navigation-container .nav-pills > li.active > button {
       color: var(--dw-word-blue) !important;
       box-shadow: inset 0 -2px 0 var(--dw-word-blue) !important;
+    }
+
+    html.dw-word-mode #main-outlet:has(#list-area) .list-controls {
+      border: 0 !important;
+      border-bottom: 1px solid var(--dw-border) !important;
+      box-shadow: none !important;
+    }
+
+    html.dw-word-mode #main-outlet:has(#list-area) .navigation-container .select-kit-header,
+    html.dw-word-mode #main-outlet:has(#list-area) .navigation-container .btn:not(.btn-primary) {
+      border: 0 !important;
+      border-bottom: 1px solid transparent !important;
+      border-radius: 0 !important;
+      color: var(--dw-muted) !important;
+      background: transparent !important;
+      box-shadow: none !important;
+    }
+
+    html.dw-word-mode #main-outlet:has(#list-area) .navigation-container .select-kit-header:hover,
+    html.dw-word-mode #main-outlet:has(#list-area) .navigation-container .btn:not(.btn-primary):hover {
+      border-bottom-color: #9ebfe4 !important;
+      color: var(--dw-word-blue) !important;
+      background: transparent !important;
+    }
+
+    html.dw-word-mode #main-outlet:has(#list-area) .navigation-container .btn-primary {
+      border-radius: 2px !important;
+      box-shadow: none !important;
+    }
+
+    html.dw-word-mode.dw-dark-mode #main-outlet:has(#list-area) .navigation-container .select-kit-header,
+    html.dw-word-mode.dw-dark-mode #main-outlet:has(#list-area) .navigation-container .btn:not(.btn-primary) {
+      color: #c8cfd8 !important;
+      background: transparent !important;
+    }
+
+    html.dw-word-mode.dw-dark-mode #main-outlet:has(#list-area) .navigation-container .select-kit-header:hover,
+    html.dw-word-mode.dw-dark-mode #main-outlet:has(#list-area) .navigation-container .btn:not(.btn-primary):hover {
+      color: #a8d0ff !important;
+      background: transparent !important;
     }
 
     html.dw-word-mode #main-outlet:has(#list-area) .topic-replies-toggle-wrapper {
@@ -1548,32 +1589,42 @@
     html.dw-word-mode #main-outlet:has(#list-area) .topic-list-item td.posts-map,
     html.dw-word-mode #main-outlet:has(#list-area) .topic-list-item td.views,
     html.dw-word-mode #main-outlet:has(#list-area) .topic-list-item td.activity {
-      width: 52px !important;
-      min-width: 52px !important;
+      width: auto !important;
+      min-width: 0 !important;
+      padding: 0 !important;
       text-align: right !important;
       font-size: 11px !important;
+      font-weight: 400 !important;
+      line-height: 1.2 !important;
+      color: #858585 !important;
     }
 
     html.dw-word-mode #main-outlet:has(#list-area) .topic-list-item td.posts::before,
     html.dw-word-mode #main-outlet:has(#list-area) .topic-list-item td.posts-map::before {
-      content: "回复";
-      display: block;
-      color: var(--dw-muted);
-      font-size: 10px;
+      content: "";
+      display: inline;
     }
 
     html.dw-word-mode #main-outlet:has(#list-area) .topic-list-item td.views::before {
-      content: "浏览";
-      display: block;
-      color: var(--dw-muted);
-      font-size: 10px;
+      content: " · ";
+      display: inline;
+      color: #929292;
     }
 
     html.dw-word-mode #main-outlet:has(#list-area) .topic-list-item td.activity::before {
-      content: "更新";
-      display: block;
-      color: var(--dw-muted);
-      font-size: 10px;
+      content: " · ";
+      display: inline;
+      color: #929292;
+    }
+
+    html.dw-word-mode #main-outlet:has(#list-area) .topic-list-item td.posts > *,
+    html.dw-word-mode #main-outlet:has(#list-area) .topic-list-item td.posts-map > *,
+    html.dw-word-mode #main-outlet:has(#list-area) .topic-list-item td.views > *,
+    html.dw-word-mode #main-outlet:has(#list-area) .topic-list-item td.activity > * {
+      display: inline !important;
+      color: inherit !important;
+      font-size: inherit !important;
+      font-weight: 400 !important;
     }
 
     html.dw-word-mode #main-outlet:has(#list-area) .topic-list-item .relative-date {
@@ -1582,6 +1633,146 @@
 
     html.dw-word-mode.dw-dark-mode #main-outlet:has(#list-area) .topic-list-item td:not(.main-link):not(.posters) {
       border-color: var(--dw-border) !important;
+    }
+
+    /* Word-style Navigation pane: section headers act like chapter groups and
+       links read as indented document headings. */
+    html.dw-word-mode .sidebar-wrapper {
+      display: block !important;
+      position: fixed !important;
+      left: -280px !important;
+      top: var(--dw-shell-height) !important;
+      width: 250px !important;
+      height: calc(100vh - var(--dw-shell-height)) !important;
+      visibility: hidden !important;
+      pointer-events: none !important;
+    }
+
+    html.dw-word-mode.dw-nav-open .sidebar-wrapper {
+      position: sticky !important;
+      left: auto !important;
+      top: var(--dw-shell-height) !important;
+      width: 250px !important;
+      height: calc(100vh - var(--dw-shell-height)) !important;
+      overflow: hidden !important;
+      visibility: visible !important;
+      pointer-events: auto !important;
+      background: #f3f4f6 !important;
+      border-right: 1px solid #d4d7db !important;
+    }
+
+    html.dw-word-mode.dw-nav-open .sidebar-container {
+      width: 100% !important;
+      height: 100% !important;
+      overflow-y: auto !important;
+      background: #f3f4f6 !important;
+    }
+
+    html.dw-word-mode.dw-nav-open .sidebar-container::before {
+      content: "导航窗格";
+      display: block;
+      padding: 17px 18px 10px;
+      border-bottom: 1px solid #d4d7db;
+      color: #30343a;
+      font-family: Calibri, "Segoe UI", "Microsoft YaHei", sans-serif;
+      font-size: 16px;
+      font-weight: 600;
+    }
+
+    html.dw-word-mode.dw-nav-open .sidebar-section {
+      margin: 0 !important;
+      padding: 9px 0 0 !important;
+      border: 0 !important;
+    }
+
+    html.dw-word-mode.dw-nav-open .sidebar-section-header {
+      min-height: 26px !important;
+      padding: 5px 18px !important;
+      color: #6f757c !important;
+      font-family: Calibri, "Segoe UI", "Microsoft YaHei", sans-serif !important;
+      font-size: 11px !important;
+      font-weight: 600 !important;
+      letter-spacing: .02em !important;
+      text-transform: uppercase !important;
+    }
+
+    html.dw-word-mode.dw-nav-open .sidebar-section-header-button {
+      display: none !important;
+    }
+
+    html.dw-word-mode.dw-nav-open .sidebar-section-content {
+      counter-reset: dw-chapter;
+    }
+
+    html.dw-word-mode.dw-nav-open .sidebar-section-link-wrapper {
+      counter-increment: dw-chapter;
+      margin: 0 !important;
+      padding: 0 !important;
+    }
+
+    html.dw-word-mode.dw-nav-open .sidebar-section-link-wrapper .sidebar-section-link {
+      min-height: 30px !important;
+      display: flex !important;
+      align-items: center !important;
+      gap: 0 !important;
+      padding: 5px 14px 5px 18px !important;
+      border-radius: 0 !important;
+      color: #3f444a !important;
+      background: transparent !important;
+      font-family: Calibri, "Segoe UI", "Microsoft YaHei", sans-serif !important;
+      font-size: 13px !important;
+      line-height: 1.3 !important;
+    }
+
+    html.dw-word-mode.dw-nav-open .sidebar-section-link-wrapper .sidebar-section-link::before {
+      content: counter(dw-chapter) ".";
+      width: 22px;
+      flex: 0 0 22px;
+      color: #92979d;
+      font-size: 11px;
+      text-align: right;
+    }
+
+    html.dw-word-mode.dw-nav-open .sidebar-section-link-wrapper .sidebar-section-link:hover {
+      background: #e6e9ed !important;
+    }
+
+    html.dw-word-mode.dw-nav-open .sidebar-section-link-wrapper .sidebar-section-link.active {
+      box-shadow: inset 3px 0 0 var(--dw-word-blue) !important;
+      color: #1e4f88 !important;
+      background: #dceafd !important;
+      font-weight: 600 !important;
+    }
+
+    html.dw-word-mode.dw-nav-open .sidebar-section-link-prefix,
+    html.dw-word-mode.dw-nav-open .sidebar-section-link-suffix,
+    html.dw-word-mode.dw-nav-open .sidebar-section-link-badge {
+      display: none !important;
+    }
+
+    html.dw-word-mode.dw-dark-mode.dw-nav-open .sidebar-wrapper,
+    html.dw-word-mode.dw-dark-mode.dw-nav-open .sidebar-container {
+      background: #282b30 !important;
+      border-color: #454a52 !important;
+    }
+
+    html.dw-word-mode.dw-dark-mode.dw-nav-open .sidebar-container::before,
+    html.dw-word-mode.dw-dark-mode.dw-nav-open .sidebar-section-header {
+      color: #d9e0e8 !important;
+      border-color: #454a52 !important;
+    }
+
+    html.dw-word-mode.dw-dark-mode.dw-nav-open .sidebar-section-link-wrapper .sidebar-section-link {
+      color: #c5cbd3 !important;
+    }
+
+    html.dw-word-mode.dw-dark-mode.dw-nav-open .sidebar-section-link-wrapper .sidebar-section-link:hover {
+      background: #353a41 !important;
+    }
+
+    html.dw-word-mode.dw-dark-mode.dw-nav-open .sidebar-section-link-wrapper .sidebar-section-link.active {
+      color: #a8d0ff !important;
+      background: #263e5c !important;
     }
 
     @media (max-width: 640px) {
@@ -1781,6 +1972,7 @@
         break;
       case "nav":
         document.documentElement.classList.toggle("dw-nav-open");
+        document.querySelector("button.btn-sidebar-toggle, button[title='边栏']")?.click();
         break;
       case "dark":
         setDarkMode(!document.documentElement.classList.contains("dw-dark-mode"));
