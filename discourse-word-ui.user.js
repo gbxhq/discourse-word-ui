@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Discourse Word UI
 // @namespace    codex.local
-// @version      0.4.1
+// @version      0.4.2
 // @description  Turn a Discourse site into a local Word-like document reader.
 // @author       Codex
 // @match        https://linux.do/*
@@ -17,7 +17,7 @@
 
   const STYLE_ID = "dw-word-ui-style";
   const SHELL_ID = "dw-word-ui-shell";
-  const VERSION = "0.4.1";
+  const VERSION = "0.4.2";
 
   const CSS = String.raw`
     :root {
@@ -1775,6 +1775,108 @@
       background: #263e5c !important;
     }
 
+    /* The native sidebar can be lazy-mounted as an empty shell on some
+       Discourse configurations. Use a deterministic local chapter pane so the
+       navigation button always has useful content. */
+    html.dw-word-mode .sidebar-wrapper,
+    html.dw-word-mode.dw-nav-open .sidebar-wrapper {
+      display: none !important;
+    }
+
+    html.dw-word-mode.dw-nav-open #main-outlet-wrapper {
+      display: block !important;
+    }
+
+    #dw-chapter-nav {
+      position: fixed;
+      top: var(--dw-shell-height);
+      left: 0;
+      bottom: 0;
+      z-index: 9998;
+      width: 268px;
+      display: none;
+      overflow-y: auto;
+      padding: 0 0 24px;
+      border-right: 1px solid #d4d7db;
+      color: #3f444a;
+      background: #f3f4f6;
+      box-sizing: border-box;
+      font-family: Calibri, "Segoe UI", "Microsoft YaHei", sans-serif;
+    }
+
+    html.dw-word-mode.dw-nav-open #dw-chapter-nav { display: block !important; }
+
+    .dw-chapter-nav__title {
+      padding: 17px 20px 11px;
+      border-bottom: 1px solid #d4d7db;
+      color: #30343a;
+      font-size: 16px;
+      font-weight: 600;
+    }
+
+    .dw-chapter-nav__section {
+      padding: 16px 20px 7px;
+      color: #7a8087;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: .03em;
+      text-transform: uppercase;
+    }
+
+    .dw-chapter-nav__link {
+      min-height: 31px;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 6px 18px;
+      color: #444a51;
+      text-decoration: none;
+      font-size: 13px;
+      line-height: 1.3;
+      box-sizing: border-box;
+    }
+
+    .dw-chapter-nav__link > span {
+      width: 20px;
+      flex: 0 0 20px;
+      color: #969ca3;
+      font-size: 11px;
+      text-align: right;
+    }
+
+    .dw-chapter-nav__link:hover { background: #e6e9ed; }
+
+    .dw-chapter-nav__link.is-active {
+      box-shadow: inset 3px 0 0 var(--dw-word-blue);
+      color: #1e4f88;
+      background: #dceafd;
+      font-weight: 600;
+    }
+
+    html.dw-word-mode.dw-dark-mode #dw-chapter-nav {
+      border-color: #454a52;
+      color: #c5cbd3;
+      background: #282b30;
+    }
+
+    html.dw-word-mode.dw-dark-mode .dw-chapter-nav__title {
+      border-color: #454a52;
+      color: #d9e0e8;
+    }
+
+    html.dw-word-mode.dw-dark-mode .dw-chapter-nav__section,
+    html.dw-word-mode.dw-dark-mode .dw-chapter-nav__link > span {
+      color: #949ca7;
+    }
+
+    html.dw-word-mode.dw-dark-mode .dw-chapter-nav__link { color: #c5cbd3; }
+    html.dw-word-mode.dw-dark-mode .dw-chapter-nav__link:hover { background: #353a41; }
+
+    html.dw-word-mode.dw-dark-mode .dw-chapter-nav__link.is-active {
+      color: #a8d0ff;
+      background: #263e5c;
+    }
+
     @media (max-width: 640px) {
       :root {
         --dw-shell-height: 100px;
@@ -1900,6 +2002,21 @@
     </div>
   `;
 
+  const NAV_HTML = `
+    <div class="dw-chapter-nav__title">导航窗格</div>
+    <div class="dw-chapter-nav__section">文档</div>
+    <a class="dw-chapter-nav__link" href="/latest" data-dw-nav-path="/latest"><span>1.</span>所有话题</a>
+    <a class="dw-chapter-nav__link" href="/new" data-dw-nav-path="/new"><span>2.</span>新话题</a>
+    <a class="dw-chapter-nav__link" href="/unread" data-dw-nav-path="/unread"><span>3.</span>未读</a>
+    <a class="dw-chapter-nav__link" href="/my/activity" data-dw-nav-path="/my/activity"><span>4.</span>我的帖子</a>
+    <a class="dw-chapter-nav__link" href="/my/messages" data-dw-nav-path="/my/messages"><span>5.</span>我的消息</a>
+    <a class="dw-chapter-nav__link" href="/recent" data-dw-nav-path="/recent"><span>6.</span>近期活动</a>
+    <div class="dw-chapter-nav__section">站点</div>
+    <a class="dw-chapter-nav__link" href="/categories" data-dw-nav-path="/categories"><span>7.</span>类别</a>
+    <a class="dw-chapter-nav__link" href="/tags" data-dw-nav-path="/tags"><span>8.</span>标签</a>
+    <a class="dw-chapter-nav__link" href="/search?expanded=true" data-dw-nav-path="/search"><span>9.</span>搜索结果</a>
+  `;
+
   function injectStyle() {
     if (document.getElementById(STYLE_ID)) return;
     const style = document.createElement("style");
@@ -1950,6 +2067,14 @@
     if (fab) fab.style.display = enabled ? "none" : "grid";
   }
 
+  function updateChapterNav() {
+    const path = location.pathname;
+    document.querySelectorAll("#dw-chapter-nav [data-dw-nav-path]").forEach((link) => {
+      const target = link.dataset.dwNavPath;
+      link.classList.toggle("is-active", path === target || (target !== "/latest" && path.startsWith(target)));
+    });
+  }
+
   function handleAction(action) {
     switch (action) {
       case "home":
@@ -1972,7 +2097,6 @@
         break;
       case "nav":
         document.documentElement.classList.toggle("dw-nav-open");
-        document.querySelector("button.btn-sidebar-toggle, button[title='边栏']")?.click();
         break;
       case "dark":
         setDarkMode(!document.documentElement.classList.contains("dw-dark-mode"));
@@ -2014,8 +2138,16 @@
     fab.setAttribute("aria-label", "恢复 Word UI");
     fab.textContent = "W";
     fab.addEventListener("click", () => handleAction("restore-word"));
+    const chapterNav = document.createElement("aside");
+    chapterNav.id = "dw-chapter-nav";
+    chapterNav.innerHTML = NAV_HTML;
+    chapterNav.addEventListener("click", () => {
+      requestAnimationFrame(updateChapterNav);
+    });
     document.body.prepend(fab);
+    document.body.prepend(chapterNav);
     document.body.prepend(shell);
+    updateChapterNav();
     updateDocumentTitle();
   }
 
